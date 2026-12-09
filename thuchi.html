@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý thu chi CLB bóng bàn</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    color:#243447
+}
+header{
+    background:#173b5e;
+    color:white;
+    padding:22px;
+    text-align:center
+}
+header h1{margin:0 0 8px;font-size:25px}
+main{max-width:1450px;margin:22px auto;padding:15px}
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px
+}
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 3px 8px #0001
+}
+.card span{color:#718096;font-size:14px}
+.card strong{display:block;font-size:24px;margin-top:10px}
+.green{color:#16835d}
+.red{color:#c43d43}
+.panel{
+    background:white;
+    padding:20px;
+    margin-top:18px;
+    border-radius:10px;
+    box-shadow:0 3px 8px #0001
+}
+h2{font-size:18px;margin-top:0}
+.formgrid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px
+}
+label{display:block;font-size:13px;margin-bottom:5px;color:#607080}
+input,select{
+    width:100%;
+    padding:10px;
+    border:1px solid #ccd5df;
+    border-radius:6px;
+    background:white
+}
+button{
+    padding:10px 14px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    background:#246a9b;
+    color:white;
+    margin:5px 3px 5px 0
+}
+button:hover{opacity:.85}
+.gray{background:#e2e8f0;color:#26394b}
+.danger{background:#bd3636}
+.success{background:#16835d}
+.filters{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin:15px 0
+}
+.filters input,.filters select{max-width:250px}
+.tablewrap{overflow:auto}
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    min-width:1100px
+}
+th,td{
+    border:1px solid #d9e2ec;
+    padding:8px;
+    text-align:left
+}
+th{
+    background:#e8f0f7;
+    color:#23415b;
+    white-space:nowrap
+}
+td input,td select{
+    border:1px solid transparent;
+    background:transparent;
+    padding:7px;
+    min-width:90px
+}
+td input:focus,td select:focus{
+    background:white;
+    border:1px solid #246a9b
+}
+td.money{text-align:right;white-space:nowrap}
+tfoot{font-weight:bold;background:#edf3f8}
+.small{font-size:12px;color:#6b7b8c;margin-top:12px}
+@media(max-width:850px){
+.cards{grid-template-columns:repeat(2,1fr)}
+.formgrid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🏓 QUẢN LÝ THU CHI CLB BÓNG BÀN</h1>
+<p>Sổ quỹ điện tử · Theo dõi giao dịch · Báo cáo tồn quỹ</p>
+</header>
+
+<main>
+
+<div class="cards">
+<div class="card">
+<span>Tổng thu</span>
+<strong class="green" id="tongThu">0 ₫</strong>
+</div>
+
+<div class="card">
+<span>Tổng chi</span>
+<strong class="red" id="tongChi">0 ₫</strong>
+</div>
+
+<div class="card">
+<span>Tồn quỹ</span>
+<strong id="tonQuy">0 ₫</strong>
+</div>
+
+<div class="card">
+<span>Số giao dịch</span>
+<strong id="soGD">0</strong>
+</div>
+</div>
+
+<section class="panel">
+<h2 id="formTitle">➕ Nhập giao dịch</h2>
+
+<div class="formgrid">
+
+<div>
+<label>Ngày giao dịch</label>
+<input type="date" id="ngay">
+</div>
+
+<div>
+<label>Loại giao dịch</label>
+<select id="loai">
+<option>Thu</option>
+<option>Chi</option>
+</select>
+</div>
+
+<div>
+<label>Nội dung</label>
+<input id="noidung" placeholder="Hội phí, mua bóng...">
+</div>
+
+<div>
+<label>Người nộp / nhận</label>
+<input id="nguoi" placeholder="Tên hội viên">
+</div>
+
+<div>
+<label>Số tiền (VNĐ)</label>
+<input type="number" id="sotien" min="1">
+</div>
+
+<div>
+<label>Danh mục</label>
+<select id="danhmuc">
+<option>Hội phí</option>
+<option>Đóng góp</option>
+<option>Tài trợ</option>
+<option>Mua dụng cụ</option>
+<option>Sân bãi</option>
+<option>Giải đấu</option>
+<option>Nước uống</option>
+<option>Khác</option>
+</select>
+</div>
+
+<div>
+<label>Ghi chú</label>
+<input id="ghichu">
+</div>
+
+</div>
+
+<button onclick="luuGD()" id="btnLuu">Thêm giao dịch</button>
+<button class="gray" onclick="lamMoi()">Làm mới</button>
+<button class="gray" onclick="nhapSoDu()">Nhập số dư đầu kỳ</button>
+
+</section>
+
+<section class="panel">
+
+<h2>📒 SỔ CHI TIẾT THU CHI</h2>
+
+<div class="filters">
+<input type="month" id="locThang">
+<input id="timkiem" placeholder="Tìm nội dung / người nộp">
+<select id="locLoai">
+<option value="">Tất cả giao dịch</option>
+<option>Thu</option>
+<option>Chi</option>
+</select>
+<button class="gray" onclick="boLoc()">Bỏ lọc</button>
+</div>
+
+<button class="success" onclick="xuatExcel()">Xuất CSV mở bằng Excel</button>
+<button class="gray" onclick="saoLuu()">Sao lưu dữ liệu</button>
+<button class="gray" onclick="document.getElementById('fileRestore').click()">Khôi phục dữ liệu</button>
+<input type="file" id="fileRestore" accept=".json" hidden onchange="khoiPhuc(event)">
+<button class="danger" onclick="xoaTatCa()">Xóa toàn bộ dữ liệu</button>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Ngày</th>
+<th>Loại</th>
+<th>Nội dung</th>
+<th>Người nộp/nhận</th>
+<th>Danh mục</th>
+<th>Số tiền</th>
+<th>Tồn quỹ</th>
+<th>Ghi chú</th>
+<th>Thao tác</th>
+</tr>
+</thead>
+
+<tbody id="bang"></tbody>
+<tfoot id="tongKet"></tfoot>
+</table>
+</div>
+
+<p class="small">
+Dữ liệu tự lưu trong trình duyệt trên máy đang sử dụng.
+Nên sao lưu định kỳ để tránh mất dữ liệu.
+</p>
+
+</section>
+</main>
+
+<script>
+let ds=JSON.parse(localStorage.getItem("quyclb")||"[]");
+let suaID=null;
+let soDuDau=Number(localStorage.getItem("soDuDau")||0);
+
+const $=id=>document.getElementById(id);
+
+function tien(n){
+ return Number(n).toLocaleString("vi-VN")+" ₫";
+}
+
+function luuData(){
+ localStorage.setItem("quyclb",JSON.stringify(ds));
+ localStorage.setItem("soDuDau",soDuDau);
+}
+
+function esc(s){
+ return String(s||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function sapXep(){
+ return [...ds].sort((a,b)=>
+ a.ngay.localeCompare(b.ngay)||a.created-b.created
+ );
+}
+
+function render(){
+
+ let thu=0,chi=0,ton=soDuDau;
+ let all=sapXep();
+
+ all.forEach(x=>{
+  if(x.loai==="Thu"){
+   thu+=Number(x.sotien);
+   ton+=Number(x.sotien);
+  }else{
+   chi+=Number(x.sotien);
+   ton-=Number(x.sotien);
+  }
+  x.ton=ton;
+ });
+
+ $("tongThu").textContent=tien(thu);
+ $("tongChi").textContent=tien(chi);
+ $("tonQuy").textContent=tien(ton);
+ $("soGD").textContent=ds.length;
+
+ let q=$("timkiem").value.toLowerCase();
+ let m=$("locThang").value;
+ let l=$("locLoai").value;
+
+ let list=all.filter(x=>
+ (!m||x.ngay.startsWith(m))&&
+ (!l||x.loai===l)&&
+ (`${x.noidung} ${x.nguoi} ${x.danhmuc}`.toLowerCase().includes(q))
+ );
+
+ $("bang").innerHTML=list.map((x,i)=>`
+ <tr data-id="${x.id}">
+ <td>${i+1}</td>
+ <td><input type="date" data-k="ngay" value="${x.ngay}"></td>
+ <td>
+ <select data-k="loai">
+ <option ${x.loai==="Thu"?"selected":""}>Thu</option>
+ <option ${x.loai==="Chi"?"selected":""}>Chi</option>
+ </select>
+ </td>
+ <td><input data-k="noidung" value="${esc(x.noidung)}" style="min-width:170px"></td>
+ <td><input data-k="nguoi" value="${esc(x.nguoi)}"></td>
+ <td><select data-k="danhmuc">
+ ${["Hội phí","Đóng góp","Tài trợ","Mua dụng cụ","Sân bãi","Giải đấu","Nước uống","Khác"].map(d=>`<option ${x.danhmuc===d?"selected":""}>${d}</option>`).join("")}
+ </select></td>
+ <td><input type="number" min="1" data-k="sotien" value="${x.sotien}" style="min-width:110px"></td>
+ <td class="money">${tien(x.ton)}</td>
+ <td><input data-k="ghichu" value="${esc(x.ghichu)}"></td>
+ <td>
+ <button class="gray" onclick="suaForm('${x.id}')">Sửa</button>
+ <button class="danger" onclick="xoaGD('${x.id}')">Xóa</button>
+ </td>
+ </tr>
+ `).join("");
+
+ $("bang").querySelectorAll("[data-k]").forEach(el=>{
+  el.addEventListener("change",e=>{
+   let tr=e.target.closest("tr");
+   let r=ds.find(x=>x.id===tr.dataset.id);
+   let k=e.target.dataset.k;
+   let v=e.target.value;
+
+   if(k==="sotien"){
+    v=Number(v);
+    if(!v||v<1){
+     alert("Số tiền không hợp lệ");
+     render();
+     return;
+    }
+   }
+
+   r[k]=v;
+   luuData();
+   render();
+  });
+ });
+
+ $("tongKet").innerHTML=`
+ <tr>
+ <td colspan="6">TỔNG CỘNG</td>
+ <td class="money">${tien(thu+chi)}</td>
+ <td class="money">${tien(ton)}</td>
+ <td colspan="2">Thu: ${tien(thu)} | Chi: ${tien(chi)}</td>
+ </tr>`;
+}
+
+function luuGD(){
+
+ let ngay=$("ngay").value;
+ let noidung=$("noidung").value.trim();
+ let sotien=Number($("sotien").value);
+
+ if(!ngay||!noidung||!sotien||sotien<=0){
+  alert("Vui lòng nhập ngày, nội dung và số tiền hợp lệ");
+  return;
+ }
+
+ let obj={
+  id:suaID||Date.now().toString(),
+  created:Date.now(),
+  ngay,
+  loai:$("loai").value,
+  noidung,
+  nguoi:$("nguoi").value,
+  sotien,
+  danhmuc:$("danhmuc").value,
+  ghichu:$("ghichu").value
+ };
+
+ if(suaID){
+  ds=ds.map(x=>x.id===suaID?obj:x);
+ }else{
+  ds.push(obj);
+ }
+
+ luuData();
+ lamMoi();
+ render();
+}
+
+function suaForm(id){
+ let x=ds.find(r=>r.id===id);
+ if(!x)return;
+
+ suaID=id;
+ $("ngay").value=x.ngay;
+ $("loai").value=x.loai;
+ $("noidung").value=x.noidung;
+ $("nguoi").value=x.nguoi;
+ $("sotien").value=x.sotien;
+ $("danhmuc").value=x.danhmuc;
+ $("ghichu").value=x.ghichu;
+
+ $("formTitle").textContent="✏️ Sửa giao dịch";
+ $("btnLuu").textContent="Lưu thay đổi";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function xoaGD(id){
+ if(confirm("Bạn muốn xóa giao dịch này?")){
+  ds=ds.filter(x=>x.id!==id);
+  luuData();
+  render();
+ }
+}
+
+function lamMoi(){
+ suaID=null;
+ $("ngay").value=new Date().toISOString().slice(0,10);
+ $("loai").value="Thu";
+ $("noidung").value="";
+ $("nguoi").value="";
+ $("sotien").value="";
+ $("ghichu").value="";
+ $("formTitle").textContent="➕ Nhập giao dịch";
+ $("btnLuu").textContent="Thêm giao dịch";
+}
+
+function nhapSoDu(){
+ let v=prompt("Nhập số dư đầu kỳ (VNĐ):",soDuDau);
+ if(v!==null&&!isNaN(v)){
+  soDuDau=Number(v);
+  luuData();
+  render();
+ }
+}
+
+function boLoc(){
+ $("locThang").value="";
+ $("timkiem").value="";
+ $("locLoai").value="";
+ render();
+}
+
+["locThang","timkiem","locLoai"].forEach(id=>
+ $(id).addEventListener("input",render)
+);
+
+function xuatExcel(){
+
+ let rows=[["STT","Ngày","Loại","Nội dung","Người nộp/nhận","Danh mục","Số tiền","Tồn quỹ","Ghi chú"]];
+ let ton=soDuDau;
+
+ sapXep().forEach((x,i)=>{
+  ton+=x.loai==="Thu"?Number(x.sotien):-Number(x.sotien);
+  rows.push([i+1,x.ngay,x.loai,x.noidung,x.nguoi,x.danhmuc,x.sotien,ton,x.ghichu]);
+ });
+
+ let csv="\ufeff"+rows.map(r=>
+  r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")
+ ).join("\r\n");
+
+ let blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="So_Thu_Chi_CLB_Bong_Ban.csv";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function saoLuu(){
+ let blob=new Blob([JSON.stringify({ds,soDuDau},null,2)],{type:"application/json"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="SaoLuu_Quy_CLB.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function khoiPhuc(e){
+ let f=e.target.files[0];
+ if(!f)return;
+ let rd=new FileReader();
+ rd.onload=()=>{
+  try{
+   let data=JSON.parse(rd.result);
+   if(!Array.isArray(data.ds))throw Error();
+   if(confirm("Khôi phục sẽ thay thế dữ liệu đang có. Tiếp tục?")){
+    ds=data.ds;
+    soDuDau=Number(data.soDuDau||0);
+    luuData();
+    render();
+   }
+  }catch{
+   alert("File sao lưu không hợp lệ");
+  }
+ };
+ rd.readAsText(f);
+}
+
+function xoaTatCa(){
+ if(confirm("Xóa toàn bộ giao dịch?")){
+  if(confirm("Xác nhận lần cuối. Bạn đã sao lưu dữ liệu chưa?")){
+   ds=[];
+   soDuDau=0;
+   luuData();
+   render();
+  }
+ }
+}
+
+lamMoi();
+render();
+</script>
+</body>
+</html>
